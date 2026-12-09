@@ -1,0 +1,13 @@
+[project]
+name = "odoo-apps-sale-reporting"
+version = "16.0.20261209.0"
+dependencies = [
+    "odoo-addon-sale_timesheet_estimate_report>=16.0dev,<16.1dev",
+    "odoo-addon-sale_timesheet_report_group_invoice_type>=16.0dev,<16.1dev",
+    "odoo-addon-sale_timesheet_report_project_details>=16.0dev,<16.1dev",
+]
+classifiers=[
+    "Programming Language :: Python",
+    "Framework :: Odoo",
+    "Framework :: Odoo :: 16.0",
+]

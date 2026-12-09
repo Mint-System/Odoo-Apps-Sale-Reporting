@@ -11,7 +11,6 @@
             t-value="project_id.estimate_ids.filtered(lambda rec: rec.is_in_progress) or False"
         />
         <t t-if="project_id and project_id.allow_estimate and estimate_ids">
-            <div style="page-break-before: always;" />
             <div class="pt-5" />
             <div class="mt8">
                 <h3>Project Status</h3>
@@ -89,7 +88,7 @@
     </template>
 
     <template id="timesheet_sale_page" inherit_id="sale_timesheet.timesheet_sale_page">
-        <xpath expr="//t[@t-call='hr_timesheet.timesheet_table']" position="after">
+        <xpath expr="//t[@t-call='hr_timesheet.timesheet_table']" position="before">
             <t t-call="sale_timesheet_estimate_report.project_status" />
         </xpath>
     </template>

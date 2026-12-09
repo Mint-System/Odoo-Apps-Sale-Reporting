@@ -1,5 +1,5 @@
 ---
-commit_ref: 15f54d2e13574bce495c457b40a094059c0f5ab3
+commit_ref: 5be5af5c76f6f5c90d32e4c63d741ca08b889147
 title: "Move project status in timesheet report"
 author: "Janik von Rotz <login@janikvonrotz.ch>"
 session_id: 01a25aab-fd4b-7081-94f9-b5c3bc297db1

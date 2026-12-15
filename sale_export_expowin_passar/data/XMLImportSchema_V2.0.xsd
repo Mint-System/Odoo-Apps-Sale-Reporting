@@ -1,0 +1,1810 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?><xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.expowin.ch/fscms/res//ExpoWin" version="2.0" xmlns:expowin="http://www.expowin.ch/fscms/res//ExpoWin" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="erpDocuments">
+    <xs:annotation>
+      <xs:documentation>
+	  ERP Dokumente (Root Element des expowin XML Schemas)
+	  Anhand des Attributs schemaVersion stellt Expowin fest, welche Version des XML-Importschemas zum Validieren benutzt werden soll.</xs:documentation>
+    </xs:annotation>
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" ref="expowin:erpDocument"/>
+      </xs:sequence>
+      <xs:attribute name="schemaVersion" use="required">
+        <xs:annotation>
+          <xs:documentation>Attribut zur Angabe der benutzten Expowin Schema Version. Aktuelle Schema Version ist 2.0</xs:documentation>
+        </xs:annotation>
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[1-9]{0,1}[0-9]{1}.[0-9]{1,2}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="erpDocument" type="expowin:ERPDocumentType">
+    <xs:annotation>
+      <xs:documentation>ERP-Dokument</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderItem" type="expowin:PosOrderItemType">
+    <xs:annotation>
+      <xs:documentation>ERP Artikelposition</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderPackage" type="expowin:OrderPackageType">
+    <xs:annotation>
+      <xs:documentation>ERP Verpackung</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderPackageItem" type="expowin:OrderPackageItemType">
+    <xs:annotation>
+      <xs:documentation>ERP Zuordnung Verpackung zu Position</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="dispatchingOrder" type="expowin:DispatchingOrderType">
+    <xs:annotation>
+      <xs:documentation>ERP Speditionsauftrag</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderHeader" type="expowin:OrderHeaderType">
+    <xs:annotation>
+      <xs:documentation>Kopfdaten des Auftrages</xs:documentation>
+    </xs:annotation>
+  </xs:element><xs:element name="orderHeaderCustFields" type="expowin:OrderHeaderCustFieldsType">
+    <xs:annotation>
+      <xs:documentation>Benutzerdefinierte Kopfdaten des Auftrages</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderItems" type="expowin:OrderItemsType">
+    <xs:annotation>
+      <xs:documentation>Positionen innerhalb des Auftrages</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderPackages" type="expowin:OrderPackagesType">
+    <xs:annotation>
+      <xs:documentation>Verpackungen innerhalb des Auftrages</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="orderPackageItems" type="expowin:OrderPackageItemsType">
+    <xs:annotation>
+      <xs:documentation>Bezug Artikel zu Verpackung innerhalb des Auftrages</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:complexType name="ERPDocumentType">
+    <xs:annotation>
+      <xs:documentation>Complex Type: ERP-Dokument</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element ref="expowin:orderHeader"/>
+      <xs:element minOccurs="0" ref="expowin:orderHeaderCustFields"/>
+      <xs:element ref="expowin:orderItems"/>
+      <xs:element minOccurs="0" ref="expowin:orderPackages"/>
+      <xs:element minOccurs="0" ref="expowin:orderPackageItems"/>
+      <xs:element minOccurs="0" ref="expowin:dispatchingOrder"/>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="OrderHeaderType">
+    <xs:annotation>
+      <xs:documentation>Complex Type: Kopfdaten des Auftrages</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="clientNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="invoiceNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="invoiceDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="orderNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="purchaseOrderNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="deliveryNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="invoiceReceiver" type="expowin:AddressWithUstIDEoriNrType"/>
+      <xs:element minOccurs="0" name="goodsReceiver" type="expowin:AddressWithUstIDEoriNrType"/>
+      <xs:element minOccurs="0" name="carrier" type="expowin:AddressWithEoriNrType"/>
+      <xs:element minOccurs="0" name="correspondence" type="expowin:AddressType"/>
+      <xs:element maxOccurs="4" minOccurs="0" name="notify" type="expowin:AddressType"/>
+      <xs:element minOccurs="0" name="deliveryDestination">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="incoterm" type="expowin:IncotermType"/>
+      <xs:element minOccurs="0" name="language" type="expowin:LanguageCode"/>
+      <xs:element minOccurs="0" name="dispatchType">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="dispatchInternalCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="dispatchInternalText">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="paymentTerm">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="150"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="advisor" type="expowin:AdvisorType"/>
+      <xs:element minOccurs="0" name="foreignCurrency" type="expowin:ForeignCurrencyType"/>
+      <xs:element minOccurs="0" name="freightCosts" type="expowin:AdditionalCostsType"/>
+      <xs:element minOccurs="0" name="packingCosts" type="expowin:AdditionalCostsType"/>
+      <xs:element minOccurs="0" name="insuranceCosts" type="expowin:AdditionalCostsType"/>
+      <xs:element minOccurs="0" name="customsCosts" type="expowin:AdditionalCostsType"/>
+      <xs:element minOccurs="0" name="otherCosts" type="expowin:AdditionalCostsType"/>
+      <xs:element minOccurs="0" name="addedValueTax" type="expowin:AddedValueTaxType"/>
+      <xs:element minOccurs="0" name="storageLocation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="businessAreaCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="orderType">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="100" minOccurs="0" name="mark" type="expowin:MultilinetextType"/>
+      <xs:element minOccurs="0" name="edecMessage" type="expowin:HeaderEdecMessageType"/>
+      <xs:element minOccurs="0" name="zmMessage" type="expowin:HeaderZMMessageType"/>
+      <xs:element minOccurs="0" name="intraStatMessage" type="expowin:HeaderIntraStatMessageType"/>
+      <xs:element maxOccurs="500" minOccurs="0" name="headerText" type="expowin:MultilinetextType"/>
+      <xs:element maxOccurs="500" minOccurs="0" name="footerText" type="expowin:MultilinetextType"/>
+      <xs:element minOccurs="0" name="additionalTexts" type="expowin:AdditionalTextsType"/>
+      <xs:element maxOccurs="1000" minOccurs="0" name="letterOfCreditText" type="expowin:MultilinetextType"/>
+      <xs:element maxOccurs="2" minOccurs="0" name="shippingInstructions" type="expowin:ShippingInstructionType"/>
+    </xs:sequence></xs:complexType><xs:complexType name="OrderHeaderCustFieldsType">
+    <xs:annotation>
+      <xs:documentation>Complex Type: Benutzerdefinerte Zusatzdaten auf Kopfebene</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="CustID">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="20"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField1">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField3">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField4">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField5">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField6">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField7">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField8">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField9">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField10">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField11">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField12">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField13">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField14">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField15">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField16">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField17">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField18">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField19">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField20">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element><xs:element minOccurs="0" name="sCustField21">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField22">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField23">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField24">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField25">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField26">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField27">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField28">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField29">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element><xs:element minOccurs="0" name="sCustField30">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField31">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField32">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField33">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField34">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField35">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField36">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField37">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField38">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField39">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="sCustField40">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element><xs:element minOccurs="0" name="nCustField1" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField2" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField3" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField4" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField5" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField6" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField7" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField8" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField9" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField10" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField11" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField12" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField13" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField14" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField15" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField16" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField17" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField18" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField19" type="xs:float"/>
+      <xs:element minOccurs="0" name="nCustField20" type="xs:float"/>
+      <xs:element minOccurs="0" name="dCustField1" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField2" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField3" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField4" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField5" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField6" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField7" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField8" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField9" type="xs:date"/>
+      <xs:element minOccurs="0" name="dCustField10" type="xs:date"/>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="OrderItemsType">
+    <xs:annotation>
+      <xs:documentation>Complex Type: Positionen innerhalb des Auftrages</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" ref="expowin:orderItem"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="OrderPackagesType">
+    <xs:annotation>
+      <xs:documentation>Complex Type: Verpackungen innerhalb des Auftrages</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" ref="expowin:orderPackage"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="OrderPackageItemsType">
+    <xs:annotation>
+      <xs:documentation>Complex Type: Bezug Artikel zu Verpackung innerhalb des Auftrages</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" ref="expowin:orderPackageItem"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="AddressType">
+    <xs:annotation>
+      <xs:documentation>Adress-Nr, Name, Strasse, Ort, Tel.Nr, EMail etc</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="addressNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="name1">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="name2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="name3">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="name4">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="street1">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="street2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="postalCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="city">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="country">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="phone">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="25"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="telefax">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="25"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="email">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="AddressWithUstIDEoriNrType">
+    <xs:complexContent mixed="false">
+      <xs:extension base="expowin:AddressType">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="valueAddedTaxIdentNumber">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:maxLength value="50"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:element>
+          <xs:element minOccurs="0" name="eoriNumber">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:maxLength value="17"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:element>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="AddressWithEoriNrType">
+    <xs:complexContent mixed="false">
+      <xs:extension base="expowin:AddressType">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="eoriNumber">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:maxLength value="17"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:element>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="IncotermType">
+    <xs:annotation>
+      <xs:documentation>Incoterm-Code, Ortsangabe und Beschreibung</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="code">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{3}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="location">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="text">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="AdvisorType">
+    <xs:annotation>
+      <xs:documentation>Sachbearbeiter Kürzel und Name</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="token">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="name">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="ForeignCurrencyType">
+    <xs:annotation>
+      <xs:documentation>Fremdwährungs ISO-Code, Kurs und Dimension</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="code">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{3}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="exchangeRate">
+        <xs:simpleType>
+          <xs:restriction base="xs:float">
+            <xs:minInclusive value="0"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="rateDimension">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="AdditionalCostsType">
+    <xs:annotation>
+      <xs:documentation>Fracht-, Verpack.-, Versicherungskosten etc</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="valueLocalCurrency">
+        <xs:simpleType>
+          <xs:restriction base="xs:float"/>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="valueForeignCurrency">
+        <xs:simpleType>
+          <xs:restriction base="xs:float"/>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="AddedValueTaxType">
+    <xs:annotation>
+      <xs:documentation>Betrag und Prozentsatz</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="value">
+        <xs:simpleType>
+          <xs:restriction base="xs:float"/>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="percent">
+        <xs:simpleType>
+          <xs:restriction base="xs:float">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="100"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="MultilinetextType">
+    <xs:annotation>
+      <xs:documentation>Textzeilen für verschiedene Textblöcke</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="sequenceNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+            <xs:minInclusive value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="text">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="100"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PositiontextType">
+    <xs:annotation>
+      <xs:documentation>Textzeilen für den Positionstext</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="sequenceNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+            <xs:minInclusive value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="text">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="AdditionalTextType">
+    <xs:annotation>
+      <xs:documentation>Zusatztext</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="title">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="100"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="500" minOccurs="1" name="additionalText" type="expowin:MultilinetextType"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="AdditionalTextsType">
+    <xs:annotation>
+      <xs:documentation>Zusatztexte 1-10</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="additionalText1" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText2" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText3" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText4" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText5" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText6" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText7" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText8" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText9" type="expowin:AdditionalTextType"/>
+      <xs:element minOccurs="0" name="additionalText10" type="expowin:AdditionalTextType"/>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="HeaderEdecMessageType">
+    <xs:annotation>
+      <xs:documentation>Kopfdaten in Zusammenhang mit einer e-dec Zollanmeldung</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="consignorReference">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="traderReference">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="declarationNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="22"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="declarationTime">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+            <xs:enumeration value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="declarationType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="reason">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="transportMode">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+            <xs:enumeration value="4"/>
+            <xs:enumeration value="5"/>
+            <xs:enumeration value="7"/>
+            <xs:enumeration value="8"/>
+            <xs:enumeration value="9"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="transportationCountry">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="transportationNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="27"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="99" minOccurs="0" name="specialMention" type="expowin:MultilinetextType"/>
+      <xs:element minOccurs="0" name="language" type="expowin:LanguageCode"/>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="HeaderZMMessageType">
+    <xs:annotation>
+      <xs:documentation>Kopfdaten in Zusammenhang mit einer Zusammengef. Meldung</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="clientValueAddedTaxIdentNo">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="15"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="triangulation" type="expowin:YesNoCode"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="HeaderIntraStatMessageType">
+    <xs:annotation>
+      <xs:documentation>Kopfdaten in Zusammenhang mit einer IntraStat-Meldung</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="taxIdentNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="11"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="taxIdentNumberAddition">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="businessTypeCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="11"/>
+            <xs:enumeration value="12"/>
+            <xs:enumeration value="13"/>
+            <xs:enumeration value="14"/>
+            <xs:enumeration value="15"/>
+            <xs:enumeration value="21"/>
+            <xs:enumeration value="22"/>
+            <xs:enumeration value="23"/>
+            <xs:enumeration value="31"/>
+            <xs:enumeration value="32"/>
+            <xs:enumeration value="33"/>
+            <xs:enumeration value="34"/>
+            <xs:enumeration value="41"/>
+            <xs:enumeration value="51"/>
+            <xs:enumeration value="63"/>
+            <xs:enumeration value="64"/>
+            <xs:enumeration value="65"/>
+            <xs:enumeration value="66"/>
+            <xs:enumeration value="71"/>
+            <xs:enumeration value="72"/>
+            <xs:enumeration value="81"/>
+            <xs:enumeration value="93"/>
+            <xs:enumeration value="99"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="procedureCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="1000"/>
+            <xs:enumeration value="1043"/>
+            <xs:enumeration value="2200"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="ShippingInstructionType">
+    <xs:annotation>
+      <xs:documentation>Texte der Versandinstruktionen</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="instructionNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="500" minOccurs="1" name="shippingInstruction" type="expowin:MultilinetextType"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PosOrderItemType">
+    <xs:annotation>
+      <xs:documentation>Positionsdaten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="id">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="number">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description1">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description3">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description4">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description5">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="origin">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2}"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="quantity" type="xs:float"/>
+      <xs:element minOccurs="0" name="measure">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element><xs:element minOccurs="0" name="quantityUnit" type="xs:float"/>
+      <xs:element minOccurs="0" name="singleNetMass" type="xs:float"/>
+      <xs:element minOccurs="0" name="netMass" type="xs:float"/>
+      <xs:element minOccurs="0" name="singleValueLocalCurr" type="xs:float"/>
+      <xs:element minOccurs="0" name="valueLocalCurr" type="xs:float"/>
+      <xs:element minOccurs="0" name="singleValueForeignCurr" type="xs:float"/>
+      <xs:element minOccurs="0" name="valueForeignCurr" type="xs:float"/>
+      <xs:element minOccurs="0" name="tariffNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="8"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="statisticalCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="tariffDescription1">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="42"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="tariffDescription2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="42"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="tariffDescription3">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="42"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="serialNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="deviceNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="batchNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="eccnNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="eknNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="preferential" type="expowin:PreferentialCode"/>
+      <xs:element minOccurs="0" name="edecMessage" type="expowin:PosEdecMessageType"/>
+      <xs:element minOccurs="0" name="intraStatMessage" type="expowin:PosIntraStatMessageType"/>
+      <xs:element minOccurs="0" name="dangerousGoods" type="expowin:PosDangerousGoodsType"/>
+      <xs:element minOccurs="0" name="statistic" type="expowin:PosStatisticType"/>
+      <xs:element minOccurs="0" name="totalConfirmedQuantity" type="xs:float"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="bondedWarehouse" type="expowin:PosBondedWarehouseType"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemTexts" type="expowin:PositiontextType"/>
+    </xs:sequence></xs:complexType><xs:complexType name="PosEdecMessageType">
+    <xs:annotation>
+      <xs:documentation>Positionsdaten in Zusammenhang mit einer e-dec Zollanmeldung</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="customsClearanceType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+            <xs:enumeration value="4"/>
+            <xs:enumeration value="5"/>
+            <xs:enumeration value="6"/>
+            <xs:enumeration value="7"/>
+            <xs:enumeration value="8"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="commercialGood" type="expowin:YesNoCode"/>
+      <xs:element minOccurs="0" name="refundType">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+            <xs:enumeration value="4"/>
+            <xs:enumeration value="5"/>
+            <xs:enumeration value="6"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="vocQuantity" type="xs:float"/>
+      <xs:element minOccurs="0" name="additionalUnit" type="xs:float"/>
+      <xs:element minOccurs="0" name="UNDangerousGoodsCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="4"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="permitObligation">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="nonCustomsLawObligation">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="0"/>
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="99" minOccurs="0" name="permit" type="expowin:PosEdecPermitType"/>
+      <xs:element maxOccurs="9" minOccurs="0" name="nonCustomsLaw" type="expowin:PosEdecNZEType"/>
+      <xs:element minOccurs="0" name="repairAndRefinement" type="expowin:PosEdecRepairAndRefinType"/>
+      <xs:element minOccurs="0" name="specialMention">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PosEdecPermitType">
+    <xs:annotation>
+      <xs:documentation>e-dec Bewilligungsdaten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="permitType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+            <xs:enumeration value="5"/>
+            <xs:enumeration value="6"/>
+            <xs:enumeration value="7"/>
+            <xs:enumeration value="8"/>
+            <xs:enumeration value="9"/>
+            <xs:enumeration value="10"/>
+            <xs:enumeration value="99"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="permitAuthority">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="80"/>
+            <xs:enumeration value="96"/>
+            <xs:enumeration value="97"/>
+            <xs:enumeration value="98"/>
+            <xs:enumeration value="99"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="permitNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="issueDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="additionalInformation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="70"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PosEdecNZEType">
+    <xs:annotation>
+      <xs:documentation>e-dec NZE-Daten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="nonCustomsLawType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="26"/>
+            <xs:enumeration value="30"/>
+            <xs:enumeration value="44"/>
+            <xs:enumeration value="66"/>
+            <xs:enumeration value="68"/>
+            <xs:enumeration value="69"/>
+            <xs:enumeration value="100"/>
+            <xs:enumeration value="190"/>
+            <xs:enumeration value="200"/>
+            <xs:enumeration value="201"/>
+            <xs:enumeration value="210"/>
+            <xs:enumeration value="220"/>
+            <xs:enumeration value="270"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="PosEdecRepairAndRefinType">
+    <xs:annotation>
+      <xs:documentation>e-dec Reparatur-/Veredelungsverkehr</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="direction">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="refinementType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="processType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="customsOffice">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="8"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="billingType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="positionType">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="temporaryAdmission" type="expowin:YesNoCode"/>
+      <xs:element minOccurs="0" name="repairReason">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="PosIntraStatMessageType">
+    <xs:annotation>
+      <xs:documentation>IntraStat-Daten auf Positionsebene</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="tariffNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="8"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="originRegionCode">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="2"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="additionalUnit" type="expowin:YesNoCode"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PosDangerousGoodsType">
+    <xs:annotation>
+      <xs:documentation>Gefahrengutdaten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="id">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="11"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="class">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="7"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="unNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="4"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="254"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="pageNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="28"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="packagingGroup">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="32"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="indicator">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="20"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="handoutAccident">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="40"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="handoutFirstAid">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="36"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="flashpoint">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="84"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="PosStatisticType">
+    <xs:annotation>
+      <xs:documentation>Statistikdaten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="productGroup">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="productDescription">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:complexType name="PosBondedWarehouseType">
+    <xs:annotation>
+      <xs:documentation>Daten für offenes Zollager (OZL)</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="confirmedQuantity">
+        <xs:simpleType>
+          <xs:restriction base="xs:float"/>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="t2Number">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="20"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="OrderPackageType">
+    <xs:annotation>
+      <xs:documentation>Verpackungsdaten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="id">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="key">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="20"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="description">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="55"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="quantity">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="length">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="width">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="height">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="measure">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="m"/>
+            <xs:enumeration value="dm"/>
+            <xs:enumeration value="cm"/>
+            <xs:enumeration value="mm"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="grossMass" type="xs:float"/>
+      <xs:element minOccurs="0" name="tare" type="xs:float"/>
+      <xs:element minOccurs="0" name="volume" type="xs:float"/>
+      <xs:element minOccurs="0" name="category">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="15"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="mark">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="number">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="30"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="type">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="3"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="containerNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="11"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="numerationFrom">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="numerationTo">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="superiorPackageId">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence></xs:complexType><xs:complexType name="OrderPackageItemType">
+    <xs:annotation>
+      <xs:documentation>Bezug der Artikelpositionen zur Verpackung</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element name="packageId">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="itemId">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:totalDigits value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="itemQuantity" type="xs:float"/>
+      <xs:element minOccurs="0" name="itemNetMass" type="xs:float"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="DispatchingOrderType">
+    <xs:annotation>
+      <xs:documentation>Speditionsauftragsdaten</xs:documentation>
+    </xs:annotation>
+    <xs:sequence>
+      <xs:element minOccurs="0" name="departureStation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="45"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="destinationStation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="45"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="arrivalDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="flightInformation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="150"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="shipDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="pickupDateFrom" type="xs:date"/>
+      <xs:element minOccurs="0" name="pickupDateTo" type="xs:date"/>
+      <xs:element minOccurs="0" name="pickupTimeFrom" type="xs:time"/>
+      <xs:element minOccurs="0" name="pickupTimeTo" type="xs:time"/>
+      <xs:element minOccurs="0" name="arrivalDateFrom" type="xs:date"/>
+      <xs:element minOccurs="0" name="arrivalDateTo" type="xs:date"/>
+      <xs:element minOccurs="0" name="arrivalTimeFrom" type="xs:time"/>
+      <xs:element minOccurs="0" name="arrivalTimeTo" type="xs:time"/>
+      <xs:element minOccurs="0" name="consignerDocuments">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="100" minOccurs="0" name="dangerousGoodsClass" type="expowin:MultilinetextType"/>
+      <xs:element maxOccurs="100" minOccurs="0" name="dangerousGoodsDescr" type="expowin:MultilinetextType"/>
+      <xs:element minOccurs="0" name="cargoInformation">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="250"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="transportCost1" type="xs:float"/>
+      <xs:element minOccurs="0" name="transportCost2" type="xs:float"/>
+      <xs:element minOccurs="0" name="transportCost3" type="xs:float"/>
+      <xs:element minOccurs="0" name="transportCost4" type="xs:float"/>
+      <xs:element minOccurs="0" name="transportCost5" type="xs:float"/>
+      <xs:element minOccurs="0" name="transportCost6" type="xs:float"/>
+      <xs:element minOccurs="0" name="loadingAddress" type="expowin:AddressType"/>
+      <xs:element minOccurs="0" name="loadingAddressRemarks">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="150"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element maxOccurs="100" minOccurs="0" name="remarks" type="expowin:MultilinetextType"/>
+      <xs:element minOccurs="0" name="invoiceReceiverContact">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="invoiceReceiverCustNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="30"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="goodsReceiverContact">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="50"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element minOccurs="0" name="goodsReceiverCustNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:maxLength value="30"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType><xs:simpleType name="YesNoCode">
+    <xs:annotation>
+      <xs:documentation>Simple Type mit Werteliste für ja-nein Flags. nein=0</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:integer">
+      <xs:enumeration value="0"/>
+      <xs:enumeration value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PreferentialCode">
+    <xs:annotation>
+      <xs:documentation>Simple Type mit Werteliste für Präferenz-Flag. Keine Präferenz=0; Präferenz=1; Expowinlogik=2</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:integer">
+      <xs:enumeration value="0"/>
+      <xs:enumeration value="1"/>
+	  <xs:enumeration value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="LanguageCode">
+    <xs:annotation>
+      <xs:documentation>Simple Type mit Werteliste für Sprachcodes</xs:documentation>
+    </xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="DE"/>
+      <xs:enumeration value="FR"/>
+      <xs:enumeration value="IT"/>
+      <xs:enumeration value="EN"/>
+      <xs:enumeration value="ES"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

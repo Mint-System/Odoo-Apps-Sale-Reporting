@@ -17,36 +17,21 @@ class SaleOrder(models.Model):
 
     def generate_expowin_passar(self):
         """
-        Post the ExpoWin Passar XML file of the order in the chatter.
+        Attach/replace the ExpoWin Passar XML file on the order and notify the chatter.
         """
         self.ensure_one()
         root = self._create_expowin_passar_xml()
-        if errors := self._validate_expowin_passar_xml(root):
-            attachment = self.env["ir.attachment"].create(
-                {
-                    "name": "error.xml",
-                    "raw": etree.tostring(
-                        root,
-                        xml_declaration=True,
-                        encoding="UTF-8",
-                        standalone=False,
-                        pretty_print=True,
-                    ),
-                    "mimetype": "application/xml",
-                    "res_model": self._name,
-                    "res_id": self.id,
-                }
-            )
-            self.message_post(
-                body=self.env._(
-                    "The generated XML file failed to pass the validation.%(br)s%(errors)s",
-                    br=Markup("<br/>"),
-                    errors=errors,
-                ),
-                attachment_ids=attachment.ids,
-            )
-            return
-        attachment = self.env["ir.attachment"].create(
+        errors = self._validate_expowin_passar_xml(root)
+
+        self.env["ir.attachment"].search(
+            [
+                ("res_model", "=", self._name),
+                ("res_id", "=", self.id),
+                ("name", "=", "export_expowin_passar.xml"),
+            ]
+        ).sudo().unlink()
+
+        self.env["ir.attachment"].create(
             {
                 "name": "export_expowin_passar.xml",
                 "raw": etree.tostring(
@@ -61,13 +46,15 @@ class SaleOrder(models.Model):
                 "res_id": self.id,
             }
         )
-        self.message_post(
-            body=self.env._(
-                "ExpoWin Passar export created: %(filename)s",
-                filename=attachment.name,
-            ),
-            attachment_ids=attachment.ids,
-        )
+        
+        body = self.env._("ExpoWin Export XML created")
+        if errors:
+            body += self.env._(
+                "%(br)sThe generated XML file failed to pass the validation.%(br)s%(errors)s",
+                br=Markup("<br/>"),
+                errors=errors,
+            )
+        self.message_post(body=body)
 
     def _create_expowin_passar_xml(self):
         """

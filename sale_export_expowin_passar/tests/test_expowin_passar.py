@@ -77,18 +77,18 @@ def _validate_expowin_passar_xml(self, root):
     """
     Validate the given XML root with the ExpoWin Passar XSD schema.
 
-    :return: The validation error, or ``None`` when the XML is valid.
+    :return: The list with every validation error, or an empty list when the
+        XML is valid.
     """
     if not SCHEMA_PATH.exists():
-        return "The validation schema could not be found."
+        return ["The validation schema could not be found."]
 
-    schema_root = etree.parse(str(SCHEMA_PATH))
-    schema = etree.XMLSchema(schema_root)
-    try:
-        schema.assertValid(root)
-        return None
-    except etree.DocumentInvalid as err:
-        return err
+    schema = etree.XMLSchema(etree.parse(str(SCHEMA_PATH)))
+    if schema.validate(root):
+        return []
+    # ``schema.error_log`` holds every error, while the exception raised by
+    # ``assertValid`` only carries the first one in its message.
+    return [error.message for error in schema.error_log]
 
 
 def _prepare_expowin_order_header(self):
@@ -371,7 +371,7 @@ def test_valid_order():
                 [],
             ),
             ("package grossMass", text_of(root, "//e:orderPackage/e:grossMass"), "12.5"),
-            ("xml is valid", _validate_expowin_passar_xml(order, root), None),
+            ("xml is valid", _validate_expowin_passar_xml(order, root), []),
         ],
     )
     print(etree.tostring(root, pretty_print=True, encoding="unicode"))
@@ -421,10 +421,33 @@ def test_invalid_orders():
     report(
         "invalid orders",
         [
-            (label, _validate_expowin_passar_xml(order, _create_expowin_passar_xml(order)) is not None, True)
+            (label, _validate_expowin_passar_xml(order, _create_expowin_passar_xml(order)) != [], True)
             for label, order in cases
         ],
     )
+    assert_all_errors_are_reported()
+
+
+def assert_all_errors_are_reported():
+    """A single order with several schema errors returns every error."""
+    print("\nTesting that every validation error is reported")
+    order = make_sale_order(
+        company_id=make_record(
+            partner_id=make_record(ref="0001", name="Mint System GmbH", lang="xx_XX"),
+        ),
+        partner_shipping_id=make_partner("1002", "Kunde AG", "Hauptstrasse 1", "8000", "Zürich", "ch"),
+        incoterm=make_record(code="DA"),
+    )
+    errors = _validate_expowin_passar_xml(order, _create_expowin_passar_xml(order))
+    report(
+        "every validation error",
+        [
+            ("more than one error is returned", len(errors) > 1, True),
+            ("errors are strings", all(isinstance(error, str) for error in errors), True),
+        ],
+    )
+    for error in errors:
+        print(f"  - {error}")
 
 
 def test_unconfirmed_order():
@@ -511,7 +534,7 @@ def test_descriptions():
                 ),
                 True,
             ),
-            ("long description is valid", _validate_expowin_passar_xml(order, root), None),
+            ("long description is valid", _validate_expowin_passar_xml(order, root), []),
         ],
     )
 

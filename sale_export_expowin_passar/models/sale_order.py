@@ -54,7 +54,7 @@ class SaleOrder(models.Model):
             body += self.env._(
                 "%(br)sThe generated XML file failed to pass the validation.%(br)s%(errors)s",
                 br=Markup("<br/>"),
-                errors=errors,
+                errors=Markup("<br/>").join(Markup.escape(error) for error in errors),
             )
         self.message_post(body=body)
 
@@ -100,20 +100,18 @@ class SaleOrder(models.Model):
         """
         Validate the given XML root with the ExpoWin Passar XSD schema.
 
-        :return: The validation error, or ``None`` when the XML is valid.
+        :return: The list with every validation error, or an empty list when
+            the XML is valid.
         """
         self.ensure_one()
         schema_file_path = file_path("sale_export_expowin_passar/data/XMLImportSchema_V2.0.xsd", check_exists=False)
         if not Path(schema_file_path).exists():
-            return self.env._("The validation schema could not be found.")
+            return [self.env._("The validation schema could not be found.")]
 
-        schema_root = etree.parse(schema_file_path)
-        schema = etree.XMLSchema(schema_root)
-        try:
-            schema.assertValid(root)
-            return None
-        except etree.DocumentInvalid as err:
-            return err
+        schema = etree.XMLSchema(etree.parse(schema_file_path))
+        if schema.validate(root):
+            return []
+        return [error.message for error in schema.error_log]
 
     def _prepare_expowin_order_header(self):
         """

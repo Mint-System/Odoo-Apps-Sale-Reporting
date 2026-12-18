@@ -23,6 +23,8 @@ from types import SimpleNamespace
 from lxml import etree
 
 EXPOWIN_PASSAR_NAMESPACE = "http://www.expowin.ch/fscms/res//ExpoWin"
+EXPOWIN_PASSAR_DESCRIPTION_LINES = 5
+EXPOWIN_PASSAR_DESCRIPTION_LENGTH = 35
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "data" / "XMLImportSchema_V2.0.xsd"
 
 
@@ -147,7 +149,8 @@ def _prepare_expowin_order_items(self):
         item = etree.SubElement(order_items, _expowin_tag("orderItem"))
         _append_expowin_element(self, item, "id", "10")
         _append_expowin_element(self, item, "number", product.default_code)
-        _append_expowin_element(self, item, "description1", product.description_sale or line.name)
+        for index, description in enumerate(_prepare_expowin_descriptions(product.display_name), start=1):
+            _append_expowin_element(self, item, f"description{index}", description)
         _append_expowin_element(self, item, "origin", product.country_of_origin.code)
         _append_expowin_element(self, item, "quantity", line.product_uom_qty)
         _append_expowin_element(self, item, "measure", _prepare_expowin_measure(line.product_uom_id))
@@ -161,6 +164,24 @@ def _prepare_expowin_order_items(self):
         _append_expowin_element(self, edec_message, "customsClearanceType", "1")
         _append_expowin_element(self, edec_message, "commercialGood", "1")
     return order_items
+
+
+def _prepare_expowin_descriptions(description):
+    """
+    Split ``description`` over the five description nodes of the schema.
+
+    Every node holds at most 35 characters. Only the nodes that carry text
+    are returned and a longer description is cut to 5 x 35 characters.
+    """
+    description = (description or "").strip()
+    lines = [
+        description[start : start + EXPOWIN_PASSAR_DESCRIPTION_LENGTH].strip()
+        for start in range(0, len(description), EXPOWIN_PASSAR_DESCRIPTION_LENGTH)
+    ]
+    del lines[EXPOWIN_PASSAR_DESCRIPTION_LINES:]
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
 
 
 def _prepare_expowin_measure(uom):
@@ -256,7 +277,7 @@ def make_sale_order(**overrides):
                     price_subtotal=500.0,
                     product_id=make_record(
                         default_code="PAS-001",
-                        description_sale="Passar Lizenz",
+                        display_name="Passar Lizenz",
                         country_of_origin=make_record(code="CH"),
                         weight=0.5,
                         hs_code="85234910",
@@ -270,7 +291,7 @@ def make_sale_order(**overrides):
                     price_subtotal=180.0,
                     product_id=make_record(
                         default_code="SUP-001",
-                        description_sale="Support",
+                        display_name="Support",
                         country_of_origin=make_record(code="CH"),
                         weight=0.0,
                         hs_code="",
@@ -333,6 +354,12 @@ def test_valid_order():
             ("correspondence city", text_of(root, "//e:orderHeader/e:correspondence/e:city"), "Zürich"),
             ("two order items", len(root.xpath("//e:orderItem", namespaces={"e": EXPOWIN_PASSAR_NAMESPACE})), 2),
             ("item number", text_of(root, f"{item}/e:number"), "PAS-001"),
+            ("item description1", text_of(root, f"{item}/e:description1"), "Passar Lizenz"),
+            (
+                "short description has no second line",
+                root.xpath(f"{item}/e:description2", namespaces={"e": EXPOWIN_PASSAR_NAMESPACE}),
+                [],
+            ),
             ("item measure cut to ten chars", text_of(root, f"{item}/e:measure"), "EINHEIT"),
             ("item origin", text_of(root, f"{item}/e:origin"), "CH"),
             ("item netMass", text_of(root, f"{item}/e:netMass"), "1.0"),
@@ -353,24 +380,6 @@ def test_valid_order():
 def test_invalid_orders():
     print("\nTesting invalid sale orders")
 
-    long_description_line = RecordSet(
-        [
-            make_record(
-                name="Lizenz",
-                product_uom_id=make_record(name="Stunde"),
-                product_uom_qty=1.0,
-                price_unit=10.0,
-                price_subtotal=10.0,
-                product_id=make_record(
-                    default_code="PAS-001",
-                    description_sale="Ein viel zu langer Produktname für das Schema",
-                    country_of_origin=make_record(code="CH"),
-                    weight=1.0,
-                    hs_code="85234910",
-                ),
-            )
-        ]
-    )
     long_hs_code_line = RecordSet(
         [
             make_record(
@@ -381,7 +390,7 @@ def test_invalid_orders():
                 price_subtotal=10.0,
                 product_id=make_record(
                     default_code="PAS-001",
-                    description_sale="Lizenz",
+                    display_name="Lizenz",
                     country_of_origin=make_record(code="CH"),
                     weight=1.0,
                     hs_code="852349101",
@@ -406,7 +415,6 @@ def test_invalid_orders():
             ),
         ),
         ("incoterm with a two letter code", make_sale_order(incoterm=make_record(code="DA"))),
-        ("description longer than 35 characters", make_sale_order(order_line=long_description_line)),
         ("hs code with more than eight digits", make_sale_order(order_line=long_hs_code_line)),
     ]
 
@@ -430,6 +438,84 @@ def test_unconfirmed_order():
     print(f"{False} - draft order was exported, expected a UserError")
 
 
+def test_descriptions():
+    print("\nTesting the description lines")
+    reports = [
+        ("empty description gives no line", _prepare_expowin_descriptions(""), []),
+        ("short description gives one line", _prepare_expowin_descriptions("Passar Lizenz"), ["Passar Lizenz"]),
+        (
+            "35 characters still fit one line",
+            _prepare_expowin_descriptions("A" * 35),
+            ["A" * 35],
+        ),
+        (
+            "36 characters need two lines",
+            _prepare_expowin_descriptions("A" * 36),
+            ["A" * 35, "A"],
+        ),
+        (
+            "five lines are filled",
+            _prepare_expowin_descriptions("A" * 175),
+            ["A" * 35] * 5,
+        ),
+        (
+            "description longer than 175 characters is cut",
+            _prepare_expowin_descriptions("A" * 200),
+            ["A" * 35] * 5,
+        ),
+        (
+            "trailing spaces do not create an empty line",
+            _prepare_expowin_descriptions("A" * 35 + "   "),
+            ["A" * 35],
+        ),
+    ]
+    report("description lines", [(label, outcome, expected) for label, outcome, expected in reports])
+
+    order = make_sale_order(
+        order_line=RecordSet(
+            [
+                make_record(
+                    name="Lizenz",
+                    product_uom_id=make_record(name="Stunde"),
+                    product_uom_qty=1.0,
+                    price_unit=10.0,
+                    price_subtotal=10.0,
+                    product_id=make_record(
+                        default_code="PAS-001",
+                        display_name="Passar Lizenz mit einem sehr langen Produktnamen",
+                        country_of_origin=make_record(code="CH"),
+                        weight=1.0,
+                        hs_code="85234910",
+                    ),
+                )
+            ]
+        )
+    )
+    root = _create_expowin_passar_xml(order)
+    item = "(//e:orderItem)[1]"
+    descriptions = [
+        text_of(root, f"{item}/e:description{index}") for index in range(1, EXPOWIN_PASSAR_DESCRIPTION_LINES + 1)
+    ]
+    report(
+        "description in the xml",
+        [
+            (
+                "description is split over two lines",
+                descriptions,
+                ["Passar Lizenz mit einem sehr langen", "Produktnamen", None, None, None],
+            ),
+            (
+                "every description fits the schema",
+                all(
+                    len(description) <= EXPOWIN_PASSAR_DESCRIPTION_LENGTH for description in descriptions if description
+                ),
+                True,
+            ),
+            ("long description is valid", _validate_expowin_passar_xml(order, root), None),
+        ],
+    )
+
+
 def test_measure():
     print("\nTesting the measure of the units")
     cases = [
@@ -448,4 +534,5 @@ if __name__ == "__main__":
     test_valid_order()
     test_invalid_orders()
     test_unconfirmed_order()
+    test_descriptions()
     test_measure()

@@ -10,6 +10,8 @@ from odoo.exceptions import UserError
 from odoo.tools.misc import file_path
 
 EXPOWIN_PASSAR_NAMESPACE = "http://www.expowin.ch/fscms/res//ExpoWin"
+EXPOWIN_PASSAR_DESCRIPTION_LINES = 5
+EXPOWIN_PASSAR_DESCRIPTION_LENGTH = 35
 
 
 class SaleOrder(models.Model):
@@ -171,7 +173,8 @@ class SaleOrder(models.Model):
             item = etree.SubElement(order_items, self._expowin_tag("orderItem"))
             self._append_expowin_element(item, "id", "10")
             self._append_expowin_element(item, "number", product.default_code)
-            self._append_expowin_element(item, "description1", product.description_sale or line.name)
+            for index, description in enumerate(self._prepare_expowin_descriptions(product.display_name), start=1):
+                self._append_expowin_element(item, f"description{index}", description)
             self._append_expowin_element(item, "origin", product.country_of_origin.code)
             self._append_expowin_element(item, "quantity", line.product_uom_qty)
             self._append_expowin_element(item, "measure", self._prepare_expowin_measure(line.product_uom_id))
@@ -185,6 +188,23 @@ class SaleOrder(models.Model):
             self._append_expowin_element(edec_message, "customsClearanceType", "1")
             self._append_expowin_element(edec_message, "commercialGood", "1")
         return order_items
+
+    def _prepare_expowin_descriptions(self, description):
+        """
+        Split ``description`` over the five description nodes of the schema.
+
+        Every node holds at most 35 characters. Only the nodes that carry text
+        are returned and a longer description is cut to 5 x 35 characters.
+        """
+        description = (description or "").strip()
+        lines = [
+            description[start : start + EXPOWIN_PASSAR_DESCRIPTION_LENGTH].strip()
+            for start in range(0, len(description), EXPOWIN_PASSAR_DESCRIPTION_LENGTH)
+        ]
+        del lines[EXPOWIN_PASSAR_DESCRIPTION_LINES:]
+        while lines and not lines[-1]:
+            lines.pop()
+        return lines
 
     def _prepare_expowin_measure(self, uom):
         """

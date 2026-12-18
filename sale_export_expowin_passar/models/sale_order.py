@@ -46,7 +46,7 @@ class SaleOrder(models.Model):
                 "res_id": self.id,
             }
         )
-        
+
         body = self.env._("ExpoWin Export XML created")
         if errors:
             body += self.env._(

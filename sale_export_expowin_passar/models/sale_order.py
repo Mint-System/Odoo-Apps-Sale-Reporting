@@ -181,7 +181,7 @@ class SaleOrder(models.Model):
             self._append_expowin_element(item, "netMass", line.product_uom_qty * single_net_mass)
             self._append_expowin_element(item, "singleValueForeignCurr", line.price_unit)
             self._append_expowin_element(item, "valueForeignCurr", line.price_subtotal)
-            self._append_expowin_element(item, "tariffNumber", product.hs_code)
+            self._append_expowin_element(item, "tariffNumber", self._prepare_expowin_tariff_number(product.hs_code))
             edec_message = etree.SubElement(item, self._expowin_tag("edecMessage"))
             self._append_expowin_element(edec_message, "customsClearanceType", "1")
             self._append_expowin_element(edec_message, "commercialGood", "1")
@@ -203,6 +203,14 @@ class SaleOrder(models.Model):
         while lines and not lines[-1]:
             lines.pop()
         return lines
+
+    def _prepare_expowin_tariff_number(self, hs_code):
+        """
+        Return the HS code without points, as the schema expects an integer.
+
+        ``1324.12.34`` becomes ``13241234``.
+        """
+        return (hs_code or "").replace(".", "")
 
     def _prepare_expowin_measure(self, uom):
         """

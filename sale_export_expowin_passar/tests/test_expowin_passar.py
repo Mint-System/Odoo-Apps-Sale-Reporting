@@ -159,7 +159,7 @@ def _prepare_expowin_order_items(self):
         _append_expowin_element(self, item, "netMass", line.product_uom_qty * single_net_mass)
         _append_expowin_element(self, item, "singleValueForeignCurr", line.price_unit)
         _append_expowin_element(self, item, "valueForeignCurr", line.price_subtotal)
-        _append_expowin_element(self, item, "tariffNumber", product.hs_code)
+        _append_expowin_element(self, item, "tariffNumber", _prepare_expowin_tariff_number(product.hs_code))
         edec_message = etree.SubElement(item, _expowin_tag("edecMessage"))
         _append_expowin_element(self, edec_message, "customsClearanceType", "1")
         _append_expowin_element(self, edec_message, "commercialGood", "1")
@@ -182,6 +182,15 @@ def _prepare_expowin_descriptions(description):
     while lines and not lines[-1]:
         lines.pop()
     return lines
+
+
+def _prepare_expowin_tariff_number(hs_code):
+    """
+    Return the HS code without points, as the schema expects an integer.
+
+    ``1324.12.34`` becomes ``13241234``.
+    """
+    return (hs_code or "").replace(".", "")
 
 
 def _prepare_expowin_measure(uom):
@@ -280,7 +289,7 @@ def make_sale_order(**overrides):
                         display_name="Passar Lizenz",
                         country_of_origin=make_record(code="CH"),
                         weight=0.5,
-                        hs_code="85234910",
+                        hs_code="8523.49.10",
                     ),
                 ),
                 make_record(
@@ -539,6 +548,21 @@ def test_descriptions():
     )
 
 
+def test_tariff_number():
+    print("\nTesting the tariff number")
+    cases = [
+        ("1324.12.34", "13241234"),
+        ("8523.49.10", "85234910"),
+        ("85234910", "85234910"),
+        ("", ""),
+        (None, ""),
+    ]
+    report(
+        "tariff number without points",
+        [(hs_code, _prepare_expowin_tariff_number(hs_code), expected) for hs_code, expected in cases],
+    )
+
+
 def test_measure():
     print("\nTesting the measure of the units")
     cases = [
@@ -558,4 +582,5 @@ if __name__ == "__main__":
     test_invalid_orders()
     test_unconfirmed_order()
     test_descriptions()
+    test_tariff_number()
     test_measure()

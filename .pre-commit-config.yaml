@@ -62,7 +62,7 @@ repos:
           - --addons-dir=.
           - --branch=20.0
           - --org-name=Mint-System
-          - --repo-name=template
+          - --repo-name=Odoo-Apps-Sale-Reporting
           - --if-source-changed
           - --keep-source-digest
           - --convert-fragments-to-markdown
